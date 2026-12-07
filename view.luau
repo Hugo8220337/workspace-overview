@@ -77,6 +77,7 @@ local function renderMiniWindow(vm: ViewModel, win: WindowInfo, w: number, h: nu
 
     local innerW = math.max(20, w - 10)
     local bodyH = math.max(36, h - 34)
+    local appLabelMaxLen = math.max(4, math.floor((w - 56) / 7))
 
     return ui.column({
         key = "win_" .. win.id,
@@ -95,8 +96,17 @@ local function renderMiniWindow(vm: ViewModel, win: WindowInfo, w: number, h: nu
             align = "center",
             justify = "space_between",
         }, {
+            ui.button({
+                glyph = "x",
+                glyphSize = 10,
+                controlSize = "sm",
+                variant = "ghost",
+                onClick = function()
+                    vm:closeWindow(win)
+                end,
+            }),
             ui.label({
-                text = truncate(win.appId, math.max(6, math.floor(w / 9))),
+                text = truncate(win.appId, appLabelMaxLen),
                 fontSize = 10,
                 fontWeight = "bold",
                 color = COLOR_TEXT_MAIN,

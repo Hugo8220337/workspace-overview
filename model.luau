@@ -60,7 +60,7 @@ local function parseJsonFast(str: string): any
                     return string.sub(str, startPos, idx - 1)
                 end
             else
-                -- Caráter de escape '\'
+                -- Escape character '\'
                 if not out then
                     out = {}
                 end
@@ -98,7 +98,7 @@ local function parseJsonFast(str: string): any
     end
 
     local function parseArray(): { any }
-        pos += 1 -- salta '['
+        pos += 1 -- skips '['
         local arr = {}
         skipWhitespace()
         if string.sub(str, pos, pos) == "]" then
@@ -431,7 +431,7 @@ function Model.switchToWorkspace(compositor: string?, wsId: number, onDone: (boo
 end
 
 function Model.focusWindow(compositor: string?, win: WindowInfo, onDone: (boolean) -> ())
-    if not compositor then
+    if not compositor or not Model.isNonEmpty(win.id) then
         onDone(false)
         return
     end
@@ -457,13 +457,40 @@ function Model.focusWindow(compositor: string?, win: WindowInfo, onDone: (boolea
     end
 end
 
+function Model.closeWindow(compositor: string?, win: WindowInfo, onDone: (boolean) -> ())
+    if not compositor or not Model.isNonEmpty(win.id) then
+        onDone(false)
+        return
+    end
+
+    local cmd: { string } = {}
+    if compositor == "hyprland" then
+        cmd = { "hyprctl", "dispatch", "closewindow", "address:" .. win.id }
+    elseif compositor == "niri" then
+        cmd = { "niri", "msg", "action", "close-window", "--id", win.id }
+    elseif compositor == "sway" then
+        cmd = { "swaymsg", "[con_id=" .. win.id .. "]", "kill" }
+    end
+
+    if #cmd > 0 then
+        noctalia.runAsync(cmd, function(res)
+            if res.exitCode ~= 0 then
+                Logger.logCommandFailure(cmd, res)
+            end
+            onDone(res.exitCode == 0)
+        end)
+    else
+        onDone(false)
+    end
+end
+
 function Model.moveWindowToWorkspace(
     compositor: string?,
     win: WindowInfo,
     targetWsId: number,
     onDone: (boolean) -> ()
 )
-    if not compositor then
+    if not compositor or not Model.isNonEmpty(win.id) then
         onDone(false)
         return
     end

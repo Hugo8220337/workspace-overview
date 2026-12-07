@@ -18,6 +18,7 @@ export type ViewModel = {
     refresh: (self: ViewModel) -> (),
     switchToWorkspace: (self: ViewModel, wsId: number) -> (),
     focusWindow: (self: ViewModel, win: WindowInfo) -> (),
+    closeWindow: (self: ViewModel, win: WindowInfo) -> (),
     handleWorkspaceClick: (self: ViewModel, wsId: number) -> (),
     handleWindowClick: (self: ViewModel, win: WindowInfo) -> (),
     toggleSelectWindow: (self: ViewModel, win: WindowInfo) -> (),
@@ -110,6 +111,22 @@ function ViewModel:focusWindow(win: WindowInfo)
     end)
 end
 
+function ViewModel:closeWindow(win: WindowInfo)
+    Logger.info("closeWindow -> id=" .. tostring(win.id) .. " app=" .. tostring(win.appId))
+    Model.closeWindow(self.compositor, win, function(ok: boolean)
+        Logger.info("closeWindow resultado -> ok=" .. tostring(ok))
+        if not ok then
+            self.errorMessage = "Failed to close window '" .. win.title .. "'."
+            self:notify()
+            return
+        end
+        if self.selectedWindow ~= nil and self.selectedWindow.id == win.id then
+            self.selectedWindow = nil
+        end
+        self:refresh()
+    end)
+end
+
 function ViewModel:handleWorkspaceClick(wsId: number)
     Logger.info("handleWorkspaceClick -> wsId=" .. tostring(wsId))
     local sel = self.selectedWindow
@@ -173,7 +190,7 @@ function ViewModel:getStatusText(): string
         end
         return "Moving '" .. title .. "' — click on the destination workspace."
     end
-    return "Click on a program to focus it • Use ✥ to move it to another workspace"
+    return "Click on a program to focus it • Use ✥ to move or × to close"
 end
 
 return ViewModel
