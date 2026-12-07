@@ -183,7 +183,7 @@ local function parseJsonFast(str: string): any
     if ok then
         return result
     end
-    Logger.error("parseJsonFast falhou: " .. tostring(result))
+    Logger.error("parseJsonFast failed: " .. tostring(result))
     return nil
 end
 
@@ -358,7 +358,7 @@ function Model.fetchWorkspaces(
                 local winList = Model.decodeJson(winRes.stdout)
 
                 if type(wsList) ~= "table" or type(winList) ~= "table" then
-                    onError("Erro ao ler janelas do Niri.")
+                    onError("Error while reading windows from Niri.")
                     return
                 end
 
@@ -399,7 +399,7 @@ function Model.fetchWorkspaces(
             end)
         end)
     else
-        onError("Compositor não suportado.")
+        onError("Compositor not supported.")
     end
 end
 
